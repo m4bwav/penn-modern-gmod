@@ -7,6 +7,12 @@ cd "$(dirname "$0")/.."
 python tools/build_vmf.py
 python tools/pm_textures.py
 [ -f tools/pm_models.py ] && python tools/pm_models.py
+# Props must slope the same way as the clip brushes under them (a mirrored escalator is ridden through
+# the air). modwright's source-align reads the compiled .vvd files, so it sees what studiomdl did.
+MW="${MODWRIGHT:-../modwright/skills/modwright/scripts/mw.py}"
+if [ -f "$MW" ]; then
+  python "$MW" source-align src/gm_penn_modern.vmf --models src > src/align.json || { echo "prop alignment FAILED: see src/align.json"; exit 1; }
+else echo "warning: modwright not found at $MW (set MODWRIGHT): prop alignment unchecked"; fi
 mkdir -p "$G/garrysmod/materials/pennmodern"
 mkdir -p src/materials/pennmodern; for f in src/materials/pennmodern/*; do [ -e "$f" ] && cp "$f" "$G/garrysmod/materials/pennmodern/"; done
 # vbsp's exit code is lost in a pipe and it can fail while an old BSP stays on disk: remove it first

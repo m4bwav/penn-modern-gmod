@@ -212,7 +212,7 @@ def lirr(W, E):
         W(box(MX, ya, 0, MX + 2, yb, 42, TEX_GLASS))
     W(yprism([(MX - 672, LZ), (MX, LZ), (MX, 0)], EY0, EY1, "tools/toolsplayerclip"))
     E(ent("prop_static", (MX - 336, (EY0 + EY1) // 2, 0), model="models/pennmodern/escalator.mdl",
-          angles="0 90 0", solid="0", disableshadows="1"))
+          angles="0 %d 0" % esc_yaw(1), solid="0", disableshadows="1"))
     # Shops along the north wall of the pavilion and a wayfinding band hung across it.
     W(box(PX0, CY - 4, LZ, MX, CY, LZ + 14 * FT, TEX_SHOP))
     vmf_lib.FACEUV[TEX_SIGN] = sign_uv
@@ -278,8 +278,8 @@ def amtrak(W, E):
     # Escalator down to the island platform 30 ft below (platforms()).
     lz = AZ - 30 * FT
     W(yprism([(EX0, lz), (EX1, lz), (EX1, AZ)], EYC - 63, EYC + 63, "tools/toolsplayerclip"))
-    E(ent("prop_static", ((EX0 + EX1) // 2, EYC, AZ), model="models/pennmodern/escalator.mdl", angles="0 90 0",
-          solid="0", disableshadows="1"))
+    E(ent("prop_static", ((EX0 + EX1) // 2, EYC, AZ), model="models/pennmodern/escalator.mdl",
+          angles="0 %d 0" % esc_yaw(1), solid="0", disableshadows="1"))
     # Glass rail round the well, open at the top (east) end of the escalator.
     for x0, x1, ya, yb in ((EX0, EX1, wy0 - 2, wy0), (EX0, EX1, wy1, wy1 + 2), (EX0 - 2, EX0, wy0 - 2, wy1 + 2)):
         W(box(x0, ya, AZ, x1, yb, AZ + 42, TEX_GLASS))
@@ -498,11 +498,19 @@ def pylons(W):
             W(box(x - 18, y - 9, 8 * FT + 36, x + 18, y + 9, 8 * FT + 42, TEX_TRIM))
 
 
+def esc_yaw(climb):
+    """Yaw for escalator.mdl climbing toward +x (climb 1) or -x (climb -1). studiomdl turns SMD +x
+    (the climb) into model +y, and yaw t sends model +y to world (-sin t, cos t): so yaw 270 climbs +x
+    with SMD axes = world axes, yaw 90 climbs -x mirrored. Checked on the compiled VVD by
+    `mw.py source-align` (modwright), which tools/compile.sh runs before vbsp."""
+    return 270 if climb > 0 else 90
+
+
 def props(E):
-    # Escalators: yaw 90 keeps SMD axes = world axes (+x up), yaw 270 climbs toward -x.
-    for (y0, y1), yaw in zip(WELLS, (90, 270)):
-        E(ent("prop_static", (0, (y0 + y1) // 2, 0), model="models/pennmodern/escalator.mdl", angles="0 %d 0" % yaw,
-              solid="0", disableshadows="1"))
+    # Escalators: the south well climbs +x, the north -x (matching lower()'s clip ramps).
+    for (y0, y1), climb in zip(WELLS, (1, -1)):
+        E(ent("prop_static", (0, (y0 + y1) // 2, 0), model="models/pennmodern/escalator.mdl",
+              angles="0 %d 0" % esc_yaw(climb), solid="0", disableshadows="1"))
     # studiomdl turns SMD +x to the prop's +y: yaw 90 puts the trusses across the hall (N-S).
     for x in TRUSS_X:
         E(ent("prop_static", (x, 0, SPRING), model="models/pennmodern/truss.mdl", angles="0 90 0", solid="0",
@@ -531,7 +539,7 @@ def movers(W, E):
     lanes = [(-WX, WX, LZ, 0, sum(WELLS[0]) // 2, 1), (-WX, WX, LZ, 0, sum(WELLS[1]) // 2, -1),
              (MX - 672, MX, LZ, 0, (EY0 + EY1) // 2, 1), (EX0, EX1, AZ - 30 * FT, AZ, EYC, 1)]
     for x0, x1, zb, zt, yc, climb in lanes:
-        # yaw 90 (climb +x) keeps SMD axes = world axes, so the up lane is at y < yc; yaw 270 mirrors it.
+        # esc_yaw(1) keeps SMD axes = world axes, so the up lane is at y < yc; esc_yaw(-1) mirrors it.
         up = (yc - 64, yc) if climb > 0 else (yc, yc + 64)
         dn = (yc, yc + 64) if climb > 0 else (yc - 64, yc)
         for (ya, yb), d in ((up, climb), (dn, -climb)):

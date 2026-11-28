@@ -5,3 +5,4 @@ src/*.prt
 src/*.lin
 src/packlist.txt
 __pycache__/
+src/align.json
