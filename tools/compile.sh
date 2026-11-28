@@ -27,4 +27,5 @@ for f in src/materials/pennmodern/*; do [ -e "$f" ] || continue; printf 'materia
 for f in src/materials/models/pennmodern/* src/models/pennmodern/*; do [ -e "$f" ] || continue; r="${f#src/}"; printf '%s\n%s\n' "$r" "$(cygpath -w "$PWD/$f" 2>/dev/null || echo "$PWD/$f")" >> src/packlist.txt; done
 "$G/bin/bspzip.exe" -addlist src/gm_penn_modern.bsp src/packlist.txt src/gm_penn_modern.bsp 2>&1 | tail -2
 cp src/gm_penn_modern.bsp "$G/garrysmod/maps/"
+mkdir -p "$G/garrysmod/maps/thumb" && cp src/thumb/gm_penn_modern.png "$G/garrysmod/maps/thumb/"   # spawn-menu icon
 ls -la src/gm_penn_modern.bsp
