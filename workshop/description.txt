@@ -11,6 +11,8 @@ Update 0.5.0 adds the platforms: take the Amtrak escalator or the new stair in t
 
 Update 0.6.0 makes the escalators move: each one has an up lane and a down lane that carry you with visibly moving steps (you can still walk against them), and two moving walkways run in opposite directions through the passage under Eighth Avenue.
 
+Update 0.6.1 fixes the escalators: the models were mirrored, so you rode up through the air beside the steps. Now the steps you see are the steps you ride.
+
 The Eighth Avenue entrances will follow in an update.
 
 [h2]Details[/h2]
