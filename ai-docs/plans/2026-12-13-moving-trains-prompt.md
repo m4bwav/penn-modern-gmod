@@ -50,7 +50,8 @@ Order: gm_penn_modern first (it has a train model and the newest tooling), then 
 
 - gm_penn_modern: done 2026-12-13, 0.7.0 (brush func_tracktrain + pm_trains_sv.lua; see that repo's decisions/2026-12-13-moving-trains.md and solutions/moving-trains-in-source.md, reuse them for the next maps). Lessons merged 2026-12-13: modwright#29 (references/source-trains.md), polywright#121 (vehicles with doors), ludowright#114 (principle 59).
 - gm_penn_station (penn-gmod): done 2026-12-13, 0.8.0 (PR #75, Workshop updated, tag v0.8.0). Tracks 1/3/5, two trains each, tracks along y; Lua reads each track's axis from its path_track nodes, so penn_trains_sv.lua is the more general base for gcs-gmod. Doors on both sides plus trap plates over the platform gap. Run penn_textures.py by hand after adding textures. train.sh 11 PASS.
-- Grand Central (gcs-gmod): next. Not started; track level not yet checked
+- Grand Central (gcs-gmod): done 2026-12-13, 0.21.0 (PR #97, Workshop updated, tag v0.21.0). Upper shed tracks -474/-186/186/474, one 3-car brush train each, built at the platform; Grand Central is a terminal, so the path is S <-> P and trains back out (orientationtype 0). Hand-over retried every tick while hidden, 60 s no-hand-back guard. train.sh all PASS, walk 10/10. See gcs-gmod decisions/2026-12-13-moving-trains.md.
+- All three maps done. A further run only polishes (seats, gangways, cab fronts) and sends the terminal lessons (reversing with a two-node path, build trains at their lit stop) to modwright.
 
 ## End of run
 
