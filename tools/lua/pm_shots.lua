@@ -13,6 +13,7 @@ local CAMS = {
   -- north train 1 rolling in (starts 5 s after spawn), standing with its doors open, and inside it.
   { "train_arrive", Vector(5600, -1500, -530), Angle(2, 172, 0), 12.5 },
   { "train_doors",  Vector(5282, -1700, -530), Angle(4, 90, 0), 30 },
+  { "train_cab",    Vector(6700, -1450, -540), Angle(4, 155, 0), 30 },  -- cab front (polish 2026-12-13)
   { "train_inside", Vector(4560, -1320, -545), Angle(4, 8, 0), 21 },  -- Moynihan blockout (session 2): 200 x 155 ft hall, wells, side halls, lower stub
   { "hall_west",  Vector(-1100, 0, 72), Angle(-14, 0, 0) },
   { "hall_up",    Vector(0, 0, 72), Angle(-70, 0, 0) },

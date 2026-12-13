@@ -680,7 +680,8 @@ def trains(W, E):
                               parentname=name, movedir="0 %d 0" % (0 if s * d > 0 else 180), speed="36",
                               lip="2", wait="600", forceclosed="0", dmg="0", spawnflags="4096",
                               noise1="", noise2="", _minlight="0"))
-                E(ent("prop_dynamic", (cx + d * c, yc, RAIL), model="models/pennmodern/pmcar.mdl",
+                mdl = {CARS[0]: "pmcab_a", CARS[-1]: "pmcab_b"}.get(c, "pmcar")   # cab fronts at both ends
+                E(ent("prop_dynamic", (cx + d * c, yc, RAIL), model="models/pennmodern/%s.mdl" % mdl,
                       angles="0 %d 0" % (90 + yaw), parentname=name, solid="0", disableshadows="1"))
             E(ent("func_tracktrain", solids="".join(sol), targetname=name, target=pre + ("_S" if k == 1 else "_H0"),
                   startspeed="600", speed="0", height="0", wheels="50", bank="0", orientationtype="0",

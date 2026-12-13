@@ -291,7 +291,7 @@ def njcol():
 DOORS = (-410, 410)              # door centres along the car (SMD x); build_vmf.py trains() matches
 DOOR_W, DOOR_Z = 30, (48, 132)   # half width of the opening; sill at platform height, 7 ft opening
 GANG_Y, GANG_Z = 22, (48, 140)  # gangway opening in each end (half width, sill/head); build_vmf.py GANGW/GANGTOP
-DYNAMIC = {"pmcar"}              # parented to the moving trains: no $staticprop
+DYNAMIC = {"pmcar", "pmcab_a", "pmcab_b"}              # parented to the moving trains: no $staticprop
 
 
 def _face(m, mat, b, nrm, uvf=None):
@@ -303,7 +303,7 @@ def _face(m, mat, b, nrm, uvf=None):
             m.tris.append((mat, [(p, n_, uvf(p) if uvf else uv) for p, n_, uv in vs]))
 
 
-def pmcar():
+def pmcar(cab=0):
     """A Bombardier MultiLevel coach, 85 ft long, 10.5 ft wide, 15.5 ft over the rail (cited): stainless
     body with the two-level window band (mlside), dark underframe and two trucks. Origin: top of
     rail at the car's centre; place yaw 90 to run along world x. Moving trains (2026-12-13): the SMD +y
@@ -317,6 +317,16 @@ def pmcar():
     for sx in (-1, 1):   # end faces around the gangway opening (polish 2026-12-13)
         n = (sx, 0, 0)
         xa, xb = (L, L + 1) if sx > 0 else (-L - 1, -L)
+        if sx == cab:   # cab car front (polish 2026-12-13): closed face, anticlimber, headlight bezels
+            _face(m, "mlcab", (xa, -Wd, 22, xb, Wd, 176), n,
+                  lambda q, sx=sx: ((sx * q[1] + Wd) / (2 * Wd), (q[2] - 22) / 154))
+            fx = (L, L + 6) if sx > 0 else (-L - 6, -L)
+            _box(m, "clockcase", fx[0], -Wd + 4, 22, fx[1], Wd - 4, 34)
+            for y in (-40, 40):
+                hx = (L + 1, L + 3) if sx > 0 else (-L - 3, -L - 1)
+                _box(m, "clockcase", hx[0], y - 7, 42, hx[1], y + 7, 54, faces={n: "__drop"})
+            m.tris = [t for t in m.tris if t[0] != "__drop"]
+            continue
         for b in ((-Wd, 22, -GANG_Y, 176), (GANG_Y, 22, Wd, 176), (-GANG_Y, 22, GANG_Y, GANG_Z[0]),
                   (-GANG_Y, GANG_Z[1], GANG_Y, 176)):
             _face(m, "mlend", (xa, b[0], b[1], xb, b[2], b[3]), n,
@@ -343,7 +353,17 @@ def pmcar():
     return m
 
 
-MODELS = {"pmcar": pmcar, "njtruss": njtruss, "njcol": njcol, "amcol": amcol, "seats": seats, "colboard": colboard, "tvm": tvm, "escalator": escalator, "truss": truss, "purlins": purlins, "clock": clock, "skylight": skylight}
+def pmcab_a():
+    """Cab car: pmcar with the SMD +x end closed as a cab front (car-frame -x end of a train)."""
+    return pmcar(1)
+
+
+def pmcab_b():
+    """Cab car: pmcar with the SMD -x end closed as a cab front (car-frame +x end of a train)."""
+    return pmcar(-1)
+
+
+MODELS = {"pmcar": pmcar, "pmcab_a": pmcab_a, "pmcab_b": pmcab_b, "njtruss": njtruss, "njcol": njcol, "amcol": amcol, "seats": seats, "colboard": colboard, "tvm": tvm, "escalator": escalator, "truss": truss, "purlins": purlins, "clock": clock, "skylight": skylight}
 
 
 def build():
