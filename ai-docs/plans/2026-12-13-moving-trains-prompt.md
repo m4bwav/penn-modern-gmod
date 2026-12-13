@@ -54,6 +54,7 @@ Order: gm_penn_modern first (it has a train model and the newest tooling), then 
 - All three maps done. Terminal lessons merged into modwright 2026-12-13 (#30). A further run only polishes (seats, gangways, cab fronts), one map per PR, penn_modern first.
 - Polish 1, gm_penn_modern: done 2026-12-13, 0.7.1 (PR #25, Workshop updated, tag v0.7.1): brush seats in each car, gangways between cars (end walls and pmcar.mdl ends opened), train test step 6 walks through a gangway, train_doors camera fixed. Next polish run: penn-gmod seats and gangways (copy build_vmf.py SEATX / GANGW pattern), then gcs-gmod, then cab fronts on penn_modern.
 - Polish 2, penn-gmod: done 2026-12-13, 0.8.1 (PR #76, Workshop updated, tag v0.8.1): green plush brush seats (new unlit penn/car_seat), gangways between coaches, coach diaphragm model opened to a frame; train.sh 12 PASS incl. gangway step. Next polish run: gcs-gmod seats and gangways (same SEATX / GANGW pattern; its cars are brush trains), then cab fronts on penn_modern.
+- Polish 3, gcs-gmod: done 2026-12-13, 0.21.1 (PR #98, Workshop updated, tag v0.21.1): blue 2 + 2 seats, gangways between cars, inCar 522 covers gangways; train.sh all PASS incl. gangway step, walk 10/10. Next polish run: cab fronts on penn_modern (plan item 2), then penn-gmod and gcs-gmod.
 
 ## End of run
 
