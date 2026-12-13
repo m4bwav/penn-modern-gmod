@@ -13,6 +13,8 @@ Update 0.6.0 makes the escalators move: each one has an up lane and a down lane 
 
 Update 0.6.1 fixes the escalators: the models were mirrored, so you rode up through the air beside the steps. Now the steps you see are the steps you ride.
 
+Update 0.6.3 turns the Moynihan balcony stairs around: they start out in the hall and climb to a landing at the west wall, instead of ending at the wall. Every glass balustrade now has a dark handrail on top, so you can see the rails.
+
 The Eighth Avenue entrances will follow in an update.
 
 [h2]Details[/h2]
