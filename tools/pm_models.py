@@ -288,14 +288,46 @@ def njcol():
     return m
 
 
+DOORS = (-410, 410)              # door centres along the car (SMD x); build_vmf.py trains() matches
+DOOR_W, DOOR_Z = 30, (48, 132)   # half width of the opening; sill at platform height, 7 ft opening
+DYNAMIC = {"pmcar"}              # parented to the moving trains: no $staticprop
+
+
+def _face(m, mat, b, nrm, uvf=None):
+    """One face of box b = (x0, y0, z0, x1, y1, z1); uvf(p) -> (u, v) remaps its texture."""
+    sub = Mesh()
+    _box(sub, "__f", *b, faces={nrm: "__keep"})
+    for mt, vs in sub.tris:
+        if mt == "__keep":
+            m.tris.append((mat, [(p, n_, uvf(p) if uvf else uv) for p, n_, uv in vs]))
+
+
 def pmcar():
     """A Bombardier MultiLevel coach, 85 ft long, 10.5 ft wide, 15.5 ft over the rail (cited): stainless
     body with the two-level window band (mlside), dark underframe and two trucks. Origin: top of
-    rail at the car's centre; place yaw 90 to run along world x."""
+    rail at the car's centre; place yaw 90 to run along world x. Moving trains (2026-12-13): the SMD +y
+    side (world -y at yaw 90, +y at yaw 270) has two door openings; the doors and the inside are
+    func_door / func_tracktrain brushes (build_vmf.py trains()), so the model is only the skin."""
     m = Mesh()
     L, Wd = 510, 63
-    _box(m, "stainless", -L, -Wd, 22, L, Wd, 176, faces={(0, 1, 0): "mlside", (0, -1, 0): "mlside",
+    _box(m, "stainless", -L, -Wd, 22, L, Wd, 176, faces={(0, 1, 0): "__drop", (0, -1, 0): "mlside",
                                                           (1, 0, 0): "mlend", (-1, 0, 0): "mlend"})
+    m.tris = [t for t in m.tris if t[0] != "__drop"]
+    uvf = lambda p: ((L - p[0]) / (2 * L), (p[2] - 22) / 154)
+    xs = [-L]
+    for c in DOORS:
+        xs += [c - DOOR_W, c + DOOR_W]
+    xs.append(L)
+    for i in range(len(xs) - 1):
+        spans = [(22, 176)] if i % 2 == 0 else [(22, DOOR_Z[0]), (DOOR_Z[1], 176)]
+        for za, zb in spans:
+            _face(m, "mlside", (xs[i], Wd - 1, za, xs[i + 1], Wd, zb), (0, 1, 0), uvf)
+    for c in DOORS:   # jambs, head and sill of each opening, 7 u deep to the inside wall
+        x0, x1, z0, z1 = c - DOOR_W, c + DOOR_W, DOOR_Z[0], DOOR_Z[1]
+        _face(m, "stainless", (x0 - 1, Wd - 7, z0, x0, Wd, z1), (1, 0, 0))
+        _face(m, "stainless", (x1, Wd - 7, z0, x1 + 1, Wd, z1), (-1, 0, 0))
+        _face(m, "stainless", (x0, Wd - 7, z1, x1, Wd, z1 + 1), (0, 0, -1))
+        _face(m, "clockcase", (x0, Wd - 7, z0 - 1, x1, Wd, z0), (0, 0, 1))
     _box(m, "stainless", -L + 6, -Wd + 6, 176, L - 6, Wd - 6, 186)
     _box(m, "clockcase", -L + 40, -Wd + 8, 10, L - 40, Wd - 8, 22)
     for x in (-380, 380):
@@ -321,7 +353,7 @@ def build():
         (SRC / f"{name}.smd").write_text(fn().smd(), encoding="ascii", newline="\n")
         (SRC / f"{name}.qc").write_text(
             f'$modelname "pennmodern/{name}.mdl"\n$body body "{name}.smd"\n$cdmaterials "models/pennmodern/"\n'
-            f'$staticprop\n$surfaceprop "metal"\n$sequence idle "{name}.smd"\n', encoding="ascii", newline="\n")
+            f'{"" if name in DYNAMIC else "$staticprop" + chr(10)}$surfaceprop "metal"\n$sequence idle "{name}.smd"\n', encoding="ascii", newline="\n")
         r = subprocess.run([str(G / "bin" / "studiomdl.exe"), "-game", str(G / "garrysmod"), "-nop4",
                             str(SRC / f"{name}.qc")], capture_output=True, text=True)
         if r.returncode or "ERROR" in r.stdout:

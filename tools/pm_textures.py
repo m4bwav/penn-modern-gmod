@@ -455,3 +455,23 @@ for name, ang in (("walkbelt_e", 180), ("walkbelt_w", 0)):
          '\t"Proxies"\n\t{\n\t\t"TextureScroll"\n\t\t{\n\t\t\t"texturescrollvar" "$basetexturetransform"\n'
          '\t\t\t"texturescrollrate" "1.5625"\n\t\t\t"texturescrollangle" "' + str(ang) + '"\n\t\t}\n\t}\n}\n',
          surf="rubber")
+
+# Moving trains (2026-12-13): the inside of each coach and its sliding doors are func_tracktrain /
+# func_door brushes, unlit so the cars read as lit inside wherever the train is (lightmaps stay where
+# vrad baked them). car_wall and car_door are mapped once over their height (build_vmf.py car_uv).
+im = Image.new("RGB", (64, 256), (214, 206, 186))            # cream wall, top at v 0
+dr = ImageDraw.Draw(im)
+dr.rectangle((0, 40, 63, 120), fill=(26, 32, 44))              # window band (tunnel dark)
+dr.rectangle((0, 36, 63, 40), fill=(150, 152, 156)); dr.rectangle((0, 120, 63, 124), fill=(150, 152, 156))
+dr.rectangle((0, 150, 63, 230), fill=(40, 60, 120))            # blue seat backs
+dr.rectangle((0, 230, 63, 255), fill=(70, 70, 74))             # kick plate
+save(np.asarray(im, float) + fbm(64, 3, 256)[..., None] * 10, "car_wall", UL, surf="metal")
+save(np.zeros((128, 128, 3)) + [62, 66, 74] + fbm(128)[..., None] * 30, "car_floor", UL, surf="rubber")
+im = Image.new("RGB", (128, 128), (236, 236, 230))
+ImageDraw.Draw(im).rectangle((44, 0, 84, 127), fill=(255, 252, 240))
+save(np.asarray(im, float), "car_ceil", UL, surf="metal")
+im = Image.new("RGB", (64, 256), (176, 180, 186))             # stainless leaf, window in the upper half
+dr = ImageDraw.Draw(im)
+dr.rectangle((0, 30, 63, 120), fill=(20, 22, 30)); dr.rectangle((0, 26, 63, 30), fill=(30, 30, 32))
+dr.rectangle((0, 120, 63, 124), fill=(30, 30, 32)); dr.rectangle((0, 246, 63, 255), fill=(30, 30, 32))
+save(np.asarray(im, float), "car_door", UL, surf="metal")

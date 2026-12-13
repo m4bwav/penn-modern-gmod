@@ -48,7 +48,7 @@ Order: gm_penn_modern first (it has a train model and the newest tooling), then 
 
 ## State (update at the end of each run)
 
-- gm_penn_modern: not started
+- gm_penn_modern: done 2026-12-13, 0.7.0 (brush func_tracktrain + pm_trains_sv.lua; see that repo's decisions/2026-12-13-moving-trains.md and solutions/moving-trains-in-source.md, reuse them for the next maps). Lessons not yet sent to modwright / polywright / ludowright: do it in the next run before penn-gmod.
 - gm_penn_station (penn-gmod): not started
 - Grand Central (gcs-gmod): not started; track level not yet checked
 

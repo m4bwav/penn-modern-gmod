@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.."
 D="$G/garrysmod/data"
 echo 4000 > "$G/steam_appid.txt"
 cp tools/lua/pm_shots.lua "$G/garrysmod/lua/autorun/client/pm_shots.lua"
+mkdir -p "$G/garrysmod/lua/autorun/server"; cp tools/lua/pm_trains_sv.lua "$G/garrysmod/lua/autorun/server/pm_trains_sv.lua"   # trains ship in the addon
 cp tools/lua/a_pm_nofnaf.lua "$G/garrysmod/lua/autorun/a_pm_nofnaf.lua"
 mkdir -p "$G/garrysmod/lua/autorun/server"; cp tools/lua/pm_shots_sv.lua "$G/garrysmod/lua/autorun/server/pm_shots_sv.lua"
 EXTRA=""; [ -n "$UNCAP" ] && EXTRA="+fps_max 0 +mat_vsync 0" ; EXTRA="$EXTRA $GARGS"   # GARGS: extra launch args, e.g. "+sv_cheats 1 +mat_fullbright 1"
@@ -18,7 +19,7 @@ for n in $(seq 1 ${WAIT:-180}); do [ -f "$D/pm_shots/done.txt" ] && break; sleep
 sleep 5
 # Only the gmod.exe this script started, by PID (Lua quit is blocked in this GMod build; another chain may share GMod).
 gmod_kill_own
-rm -f "$G/garrysmod/lua/autorun/server/pm_shots_sv.lua" "$G/garrysmod/lua/autorun/a_pm_nofnaf.lua" "$G/garrysmod/lua/autorun/client/pm_shots.lua" "$D/pm_shots_go.txt"
+rm -f "$G/garrysmod/lua/autorun/server/pm_trains_sv.lua" "$G/garrysmod/lua/autorun/server/pm_shots_sv.lua" "$G/garrysmod/lua/autorun/a_pm_nofnaf.lua" "$G/garrysmod/lua/autorun/client/pm_shots.lua" "$D/pm_shots_go.txt"
 stamp=$(date +%Y%m%d-%H%M); mkdir -p "shots/$stamp"
 cp "$D"/pm_shots/*.jpg "$D"/pm_shots/fps.txt "shots/$stamp/" 2>/dev/null; ls "shots/$stamp"
 cat "shots/$stamp/fps.txt" 2>/dev/null

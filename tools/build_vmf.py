@@ -331,8 +331,17 @@ def platforms(W, E):
     # Shell: side walls and tunnel-black end walls from below the ballast to the concourse floors.
     W(box(QX0 - T, ty0 - T, bed - T, QX1 + T, ty0, QC, TEX_TUNNEL))
     W(box(QX0 - T, ty1, bed - T, QX1 + T, ty1 + T, QC, TEX_TUNNEL))
-    W(box(QX0 - T, ty0, bed - T, QX0, ty1, QC, "tools/toolsblack"))
-    W(box(QX1, ty0, bed - T, QX1 + T, ty1, QC, "tools/toolsblack"))
+    # Tunnels (moving trains, 2026-12-13): each trackway runs TUN on past the platform ends into an
+    # unlit tunnel, low ceiling, a solid wall between the two tracks, black far ends.
+    for xa, xb, far in ((QX0 - TUN, QX0, QX0 - TUN - T), (QX1, QX1 + TUN, QX1 + TUN)):
+        W(box(xa, ty0 - T, bed - T, xb, ty1 + T, bed, TEX_BALLAST))
+        W(box(xa, ty0 - T, TZ, xb, ty1 + T, TZ + T, TEX_TUNNEL))
+        W(box(xa, ty0 - T, bed, xb, ty0, TZ, TEX_TUNNEL))
+        W(box(xa, ty1, bed, xb, ty1 + T, TZ, TEX_TUNNEL))
+        W(box(xa, QY0, bed, xb, QY1, TZ, TEX_TUNNEL))
+        W(box(far, ty0 - T, bed - T, far + T, ty1 + T, TZ + T, "tools/toolsblack"))
+    W(box(QX0 - T, ty0, TZ, QX0, ty1, QC, TEX_TUNNEL))
+    W(box(QX1, ty0, TZ, QX1 + T, ty1, QC, TEX_TUNNEL))
     W(box(QX0, ty0, bed - T, QX1, ty1, bed, TEX_BALLAST))
     # Ceiling slab under the Amtrak and NJ Transit floors, open over the escalator well and the stair.
     cz = QC - 16
@@ -353,7 +362,7 @@ def platforms(W, E):
     # Rails: two per track, 56.5 in gauge (cited), on the ballast.
     for yc in ((ty0 + QY0) // 2, (QY1 + ty1) // 2):
         for d in (-29, 26):
-            W(box(QX0, yc + d, bed, QX1, yc + d + 3, RAIL, TEX_TRIM))
+            W(box(QX0 - TUN, yc + d, bed, QX1 + TUN, yc + d + 3, RAIL, TEX_TRIM))
     # NJ Transit stair: 30 risers of 12 u on 16 u treads, climbing east to the concourse floor.
     for i in range(30):
         W(box(JX0 + 16 * i, JY0, QZ, JX0 + 16 * (i + 1), JY1, QZ + 12 * (i + 1), TEX_GRANITE))
@@ -363,10 +372,7 @@ def platforms(W, E):
     for x in range(QX0 + 180, QX1, 360):
         if not (EX0 - 120 < x < EX1 + 60 or JX0 - 120 < x < JX1 + 60):
             W(box(x - 16, EYC - 16, QZ, x + 16, EYC + 16, cz, TEX_QCOL))
-    # A multilevel train on the north track (pmcar.mdl, 85 ft cars; yaw 90 runs SMD x along world x).
-    for k in range(4):
-        E(ent("prop_static", (2900 + 515 + 1032 * k, (QY1 + ty1) // 2, RAIL), model="models/pennmodern/pmcar.mdl",
-              angles="0 90 0", disableshadows="1"))
+    # Trains: trains() (they move; the four static coaches of session 12 are gone).
     # Lights: a dim fluorescent row over the platform, a few over each track.
     for x in range(QX0 + 120, QX1, 240):
         E(ent("light", (x, EYC + 100, cz - 24), _light="245 240 220 28"))
@@ -574,6 +580,94 @@ def movers(W, E):
     vmf_lib.SCALE.update({TEX_BELT_E: 0.25, TEX_BELT_W: 0.25})
 
 
+TUN = 4000                                # tunnel beyond each platform end (holds a hidden 3-car train)
+TZ = RAIL + 240                           # tunnel ceiling
+HIDE = 2200                               # train centre this far into a tunnel is out of sight (S and H)
+CARS = (-1032, 0, 1032)                   # car centres along a train (pmcar.mdl, 85 ft + coupler)
+CL, CWD, FLOOR, ROOF = 504, 60, 48, 164   # inside of a car: half length, half width, floor, ceiling (over rail)
+DOORX, DOORW, DOORTOP = (-410, 410), 30, 132   # pm_models.py DOORS / DOOR_W / DOOR_Z
+TEX_CWALL, TEX_CFLOOR, TEX_CCEIL, TEX_CDOOR = ("pennmodern/car_wall", "pennmodern/car_floor",
+                                               "pennmodern/car_ceil", "pennmodern/car_door")
+
+
+def box6(b, tex, faces):
+    """Box b with one material per face: faces {normal: material}, the rest tex."""
+    x0, y0, z0, x1, y1, z1 = b
+    pts = {(1, 0, 0): [(x1, y0, z0), (x1, y1, z0), (x1, y1, z1)], (-1, 0, 0): [(x0, y1, z0), (x0, y0, z0), (x0, y0, z1)],
+           (0, 1, 0): [(x1, y1, z0), (x0, y1, z0), (x0, y1, z1)], (0, -1, 0): [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1)],
+           (0, 0, 1): [(x0, y0, z1), (x1, y0, z1), (x1, y1, z1)], (0, 0, -1): [(x0, y1, z0), (x1, y1, z0), (x1, y0, z0)]}
+    s = "".join(vmf_lib.side(p, n, faces.get(n, tex)) for n, p in pts.items())
+    return "solid\n{\n\t\"id\" \"%d\"\n%s}\n" % (nid(), s)
+
+
+def car_uv(top, height):
+    # Wall and door textures (256 px tall) mapped once from top down to top - height.
+    sv = height / 256
+
+    def uv(n):
+        u = "[0 1 0 0] 0.25" if abs(n[0]) > 0.5 else "[1 0 0 0] 0.25"
+        return (u, "[0 0 -1 %g] %g" % (top / sv, sv)) if abs(n[2]) < 0.5 else vmf_lib.axes_for(n, 0.25)
+    return uv
+
+
+def trains(W, E):
+    """Moving trains (2026-12-13, decisions/2026-12-13-moving-trains.md). Two trains of three coaches per
+    track: north track eastbound, south track westbound. Each train is one func_tracktrain (floor, walls,
+    roof and end walls of every car as brushes, unlit inside, nodraw outside) wearing parented
+    pmcar.mdl skins, with two sliding doors per car on the platform side (two func_door leaves each,
+    parented, sliding into a pocket between the inside wall and the skin). Path per track:
+    S (hidden in the entry tunnel, teleport flag) -> P (platform stop) -> H (hidden in the exit tunnel)
+    -> S. tools/lua/pm_trains_sv.lua drives speeds, doors, dwell and the passenger hand-over."""
+    vmf_lib.FACEUV[TEX_CWALL] = car_uv(RAIL + ROOF, ROOF - FLOOR)
+    vmf_lib.FACEUV[TEX_CDOOR] = car_uv(RAIL + DOORTOP, DOORTOP - FLOOR)
+    pmid = (QX0 + QX1) // 2
+    nd = "tools/toolsnodraw"
+    for track, yc, yaw in (("n", (QY1 + QY1 + TW) // 2, 0), ("s", (QY0 - TW + QY0) // 2, 180)):
+        d = 1 if yaw == 0 else -1
+        sx, hx = (QX0 - HIDE, QX1 + HIDE) if d > 0 else (QX1 + HIDE, QX0 - HIDE)
+        pre = "pmt_" + track
+        E(ent("path_track", (sx, yc, RAIL), targetname=pre + "_S", target=pre + "_P", spawnflags="16"))
+        E(ent("path_track", (pmid, yc, RAIL), targetname=pre + "_P", target=pre + "_H"))
+        E(ent("path_track", (hx, yc, RAIL), targetname=pre + "_H", target=pre + "_S"))
+        # Train 2 starts just short of H: a train that starts ON H drives back along the path to S
+        # instead of taking the teleport (found in the first train test).
+        E(ent("path_track", (hx - d * 64, yc, RAIL), targetname=pre + "_H0", target=pre + "_H"))
+        for k, cx in ((1, sx), (2, hx - d * 64)):   # train 1 waits at S, train 2 starts at H and wraps round
+            name = "%s%d" % (pre, k)
+
+            def wb(x0, y0, z0, x1, y1, z1):   # car frame (facing +x, doors on -y) to world
+                xs, ys = sorted((cx + d * x0, cx + d * x1)), sorted((yc + d * y0, yc + d * y1))
+                return xs[0], ys[0], RAIL + z0, xs[1], ys[1], RAIL + z1
+            sol = [box(cx - 8, yc - 8, RAIL - 8, cx + 8, yc + 8, RAIL + 8, "tools/toolsorigin")]
+
+            def inner(b, n, tex):   # nodraw box whose face toward the inside (car-frame normal n) is tex
+                return box6(wb(*b), nd, {(d * n[0], d * n[1], n[2]): tex})
+            for c in CARS:
+                x0, x1 = c - CL, c + CL
+                sol.append(inner((x0, -CWD, 22, x1, CWD, FLOOR), (0, 0, 1), TEX_CFLOOR))
+                sol.append(inner((x0, -CWD, ROOF, x1, CWD, ROOF + 6), (0, 0, -1), TEX_CCEIL))
+                sol.append(inner((x0, CWD - 4, FLOOR, x1, CWD, ROOF), (0, -1, 0), TEX_CWALL))
+                sol.append(inner((x0 - 4, -CWD, FLOOR, x0, CWD, ROOF), (1, 0, 0), TEX_CWALL))
+                sol.append(inner((x1, -CWD, FLOOR, x1 + 4, CWD, ROOF), (-1, 0, 0), TEX_CWALL))
+                xs = [x0] + [c + o + s * DOORW for o in DOORX for s in (-1, 1)] + [x1]
+                for i in range(0, len(xs) - 1, 2):   # door-side wall between and beside the openings
+                    sol.append(inner((xs[i], -CWD, FLOOR, xs[i + 1], -CWD + 4, ROOF), (0, 1, 0), TEX_CWALL))
+                for o in DOORX:
+                    dc = c + o
+                    sol.append(inner((dc - DOORW, -CWD, DOORTOP, dc + DOORW, -CWD + 4, ROOF), (0, 1, 0), TEX_CWALL))
+                    for s in (-1, 1):   # leaves meet at dc, slide outward 28 u into the pocket
+                        lb = wb(min(dc, dc + s * DOORW), -CWD - 2, FLOOR, max(dc, dc + s * DOORW), -CWD, DOORTOP)
+                        E(ent("func_door", solids=box(*lb, TEX_CDOOR), targetname=name + "_door",
+                              parentname=name, movedir="0 %d 0" % (0 if s * d > 0 else 180), speed="36",
+                              lip="2", wait="600", forceclosed="0", dmg="0", spawnflags="4096",
+                              noise1="", noise2="", _minlight="0"))
+                E(ent("prop_dynamic", (cx + d * c, yc, RAIL), model="models/pennmodern/pmcar.mdl",
+                      angles="0 %d 0" % (90 + yaw), parentname=name, solid="0", disableshadows="1"))
+            E(ent("func_tracktrain", solids="".join(sol), targetname=name, target=pre + ("_S" if k == 1 else "_H0"),
+                  startspeed="600", speed="0", height="0", wheels="50", bank="0", orientationtype="0",
+                  spawnflags=str(1 | 2 | 16 | 512), dmg="0", volume="0", _minlight="0"))
+
+
 def build():
     world, ents = [], []
     W, E = world.append, ents.append
@@ -586,6 +680,7 @@ def build():
     njt(W, E)
     platforms(W, E)
     movers(W, E)
+    trains(W, E)
     props(E)
     ents += [
         ent("light_environment", (0, 0, H - 64), angles="-60 30 0", pitch="-60",
