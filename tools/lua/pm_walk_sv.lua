@@ -6,8 +6,8 @@ if not file.Exists("pm_walk_go.txt", "DATA") then return end
 file.Delete("pm_walk_go.txt")
 file.CreateDir("pm_walk")
 local ROUTES = {  -- name, start, yaw, seconds, end height to reach [, x to reach on a level walk] (tools/build_vmf.py)
-  { "stair_south", Vector(-1176, -798, 40), 0, 5, 250 },
-  { "stair_north", Vector(-1176, 798, 40), 0, 5, 250 },
+  { "stair_south", Vector(-740, -798, 8), 180, 6, 250 },
+  { "stair_north", Vector(-740, 798, 8), 180, 6, 250 },
   -- Escalators move (session 13): ride_* stand still (idle = true) and must arrive; against_* walk
   -- against the lane's travel and must still get through. Up lane y = centre -33 when it climbs +x.
   { "ride_south_up", Vector(-300, -273, -328), 0, 10, -4, idle = true },

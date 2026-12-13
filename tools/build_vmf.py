@@ -41,7 +41,9 @@ BOARDS = ("pennmodern/board_name", "pennmodern/board_info")
 vmf_lib.SCALE.update({TEX_FLOOR: 0.375, TEX_WALL: 0.5, TEX_TRIM: 0.25, TEX_SHOP: 0.375,
                       BOARDS[0]: 0.3515625, BOARDS[1]: 0.3515625, TEX_PYLON: 0.140625})
 TEX_GLASS = "pennmodern/glass_clean"      # pm_textures.py; the stock glasswindow007a looked dirty up close
+TEX_RAILCAP = "pennmodern/trim_dark"      # handrail on top of every glass balustrade
 STW, STL = 6 * FT, 22 * 16                # balcony stair: 6 ft wide, 22 risers of 12 u on 16 u treads
+LAND = 6 * FT                             # top landing at the west end; the stair foot faces east into the hall
 TEX_SKY = "tools/toolsskybox"
 # Area 2, the LIRR concourse (2023 rebuild) east of Eighth Avenue at the West End Concourse level.
 # Sizes: ai-docs/notes/lirr-dimensions.md. Long axis x, +x east toward Seventh Avenue.
@@ -130,7 +132,15 @@ def hall(W):
     for (y0, y1), top_east in zip(WELLS, (True, False)):
         ends = [(-WX - 2, -WX)] if top_east else [(WX, WX + 2)]
         for x0, x1, ya, yb in [(-WX, WX, y0 - 2, y0), (-WX, WX, y1, y1 + 2)] + [(a, b, y0 - 2, y1 + 2) for a, b in ends]:
-            W(box(x0, ya, 0, x1, yb, 42, TEX_GLASS))
+            [W(b) for b in glass_rail(x0, ya, 0, x1, yb, 42)]
+
+
+def glass_rail(x0, y0, z0, x1, y1, z1):
+    # A glass balustrade with a 3 u dark handrail cap, 1 u proud each side: bare glass reads as no rail.
+    thin_y = (y1 - y0) <= (x1 - x0)
+    dx, dy = (0, 1) if thin_y else (1, 0)
+    return [box(x0, y0, z0, x1, y1, z1 - 3, TEX_GLASS),
+            box(x0 - dx, y0 - dy, z1 - 3, x1 + dx, y1 + dy, z1, TEX_RAILCAP)]
 
 
 def lower(W):
@@ -209,7 +219,7 @@ def lirr(W, E):
     # reached by the escalator; glass rail on its open edge except over the escalator.
     W(box(MX, -CY, -18, PX1, CY, 0, TEX_GRANITE))
     for ya, yb in ((-CY, EY0), (EY1, CY)):
-        W(box(MX, ya, 0, MX + 2, yb, 42, TEX_GLASS))
+        [W(b) for b in glass_rail(MX, ya, 0, MX + 2, yb, 42)]
     W(yprism([(MX - 672, LZ), (MX, LZ), (MX, 0)], EY0, EY1, "tools/toolsplayerclip"))
     E(ent("prop_static", (MX - 336, (EY0 + EY1) // 2, 0), model="models/pennmodern/escalator.mdl",
           angles="0 %d 0" % esc_yaw(1), solid="0", disableshadows="1"))
@@ -282,7 +292,7 @@ def amtrak(W, E):
           angles="0 %d 0" % esc_yaw(1), solid="0", disableshadows="1"))
     # Glass rail round the well, open at the top (east) end of the escalator.
     for x0, x1, ya, yb in ((EX0, EX1, wy0 - 2, wy0), (EX0, EX1, wy1, wy1 + 2), (EX0 - 2, EX0, wy0 - 2, wy1 + 2)):
-        W(box(x0, ya, AZ, x1, yb, AZ + 42, TEX_GLASS))
+        [W(b) for b in glass_rail(x0, ya, AZ, x1, yb, AZ + 42)]
     # Blue columns with light halos (amcol.mdl) on a 30 ft grid north and south of the atrium.
     for x in range(AX0 + 360, AX1, 360):
         for y in (AY1 - 360, AY0 + 360):
@@ -391,7 +401,7 @@ def njt(W, E):
     W(box(JX0, JY1, AZ - T, JX1, NY1, AZ, TEX_NJFLOOR))
     # Glass rail round the stair down to the platform, open at its top (east) end.
     for x0, x1, ya, yb in ((JX0, JX1, JY0 - 2, JY0), (JX0, JX1, JY1, JY1 + 2), (JX0 - 2, JX0, JY0 - 2, JY1 + 2)):
-        W(box(x0, ya, AZ, x1, yb, AZ + 42, TEX_GLASS))
+        [W(b) for b in glass_rail(x0, ya, AZ, x1, yb, AZ + 42)]
     W(box(AX1, NY0 - T, AZ - T, NX1 + T, NY0, top, TEX_NJWALL))
     W(box(AX1, NY1, AZ - T, NX1 + T, NY1 + T, top, TEX_NJWALL))
     W(box(NX1, NY0, AZ - T, NX1 + T, NY1, top, TEX_NJWALL))
@@ -446,18 +456,25 @@ def side_halls(W, E):
             W(box(x - 18, edge - 18, 0, x + 18, edge + 18, BALC, TEX_TRIM))
         # Balcony slab with an opening at the west end for the stair (band in front of the upper wall).
         sa_, sb_ = sorted((sgn * (HY - 8 * FT - STW), sgn * (HY - 8 * FT)))
-        W(box(-HX + STL, y0, BALC, HX, y1, BALC + 18, TEX_TRIM))
+        n = (BALC + 18) // 12
+        ox = -HX + LAND + STL                # east end of the opening, over the stair foot
+        lx = ox - (n - 1) * 16               # east edge of the top landing
+        W(box(ox, y0, BALC, HX, y1, BALC + 18, TEX_TRIM))
         for ya, yb in ((y0, sa_), (sb_, y1)):
             if yb > ya:
-                W(box(-HX, ya, BALC, -HX + STL, yb, BALC + 18, TEX_TRIM))
+                W(box(-HX, ya, BALC, ox, yb, BALC + 18, TEX_TRIM))
+        W(box(-HX, sa_, BALC, lx, sb_, BALC + 18, TEX_TRIM))   # top landing against the west wall
         ra, rb = sorted((edge, edge - sgn * 2))
-        W(box(-HX, ra, BALC + 18, HX, rb, BALC + 18 + 42, TEX_GLASS))
-        # Stair up to the balcony, climbing east from the west wall; glass rail on the hall side of the opening.
-        n = (BALC + 18) // 12
-        for i in range(n):
-            W(box(-HX + i * 16, sa_, 0, -HX + (i + 1) * 16, sb_, (i + 1) * 12 if i < n - 1 else BALC + 18, TEX_TRIM))
+        [W(b) for b in glass_rail(-HX, ra, BALC + 18, HX, rb, BALC + 18 + 42)]
+        # Stair up to the balcony: the foot faces east into the open hall and it climbs west to a landing
+        # at the west wall, where you step sideways onto the balcony. A stair foot never lands in a wall.
+        # Glass rail on the hall side of the flight (open at the landing) and across the east end.
+        for i in range(n - 1):
+            W(box(ox - (i + 1) * 16, sa_, 0, ox - i * 16, sb_, (i + 1) * 12, TEX_TRIM))
         ga, gb = (sa_ - 2, sa_) if sgn > 0 else (sb_, sb_ + 2)
-        W(box(-HX, ga, BALC + 18, -HX + STL, gb, BALC + 18 + 42, TEX_GLASS))
+        rails = glass_rail(lx, ga, BALC + 18, ox, gb, BALC + 18 + 42)
+        rails += glass_rail(ox, sa_, BALC + 18, ox + 2, sb_, BALC + 18 + 42)
+        [W(b) for b in rails]
         # Over the balcony: a lit, glazed upper floor (shop and office fronts), then the wall band
         # up to the truss springing, both set back 8 ft.
         wa, wb = sorted((sgn * (HY - 8 * FT), sgn * HY))
