@@ -8,7 +8,12 @@ local want = string.Trim(file.Read("pm_shots_go.txt", "DATA") or "go")
 file.Delete("pm_shots_go.txt")
 file.CreateDir("pm_shots")
 
-local CAMS = {  -- Moynihan blockout (session 2): 200 x 155 ft hall, wells, side halls, lower stub
+local CAMS = {
+  -- Moving trains (2026-12-13), first so the 4th value (capture no earlier than this CurTime) catches
+  -- north train 1 rolling in (starts 5 s after spawn), standing with its doors open, and inside it.
+  { "train_arrive", Vector(5600, -1500, -530), Angle(2, 172, 0), 12.5 },
+  { "train_doors",  Vector(5120, -1580, -530), Angle(4, 50, 0), 20 },
+  { "train_inside", Vector(4560, -1320, -545), Angle(4, 8, 0), 21 },  -- Moynihan blockout (session 2): 200 x 155 ft hall, wells, side halls, lower stub
   { "hall_west",  Vector(-1100, 0, 72), Angle(-14, 0, 0) },
   { "hall_up",    Vector(0, 0, 72), Angle(-70, 0, 0) },
   { "hall_east",  Vector(1100, 0, 72), Angle(-14, 180, 0) },
@@ -63,6 +68,7 @@ hook.Add("HUDShouldDraw", "pm_shots", function() if cam then return false end en
 hook.Add("PreDrawViewModel", "pm_shots", function() if cam then return true end end)
 hook.Add("PostRender", "pm_shots", function()
   if not cam then return end
+  if cam[4] and CurTime() < cam[4] then frames = 0; ft = 0; return end
   frames = frames + 1
   if frames > 30 then ft = ft + RealFrameTime() end
   if frames < 90 then return end

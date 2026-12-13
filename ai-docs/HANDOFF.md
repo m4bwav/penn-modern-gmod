@@ -8,7 +8,7 @@ Updated: 2026-11-28 (movers session, outside the chain count)
 - Plan: plans/penn-modern-plan.md.
 - Garry's Mod: D:/SteamLibrary/steamapps/common/GarrysMod, SHARED with the penn-gmod chain; see the GMod lock rule in AGENTS.md.
 - Workshop ID: 3846578407 (public, created session 7; default in tools/package.sh). Updates: sh tools/package.sh "note" [previews].
-- Version: 0.6.1 (tag v0.6.1, escalator models un-mirrored; 0.6.0 moving escalators and walkways).
+- Version: 0.7.0 (moving trains; 0.6.x moving escalators, stairs, handrails).
 
 ## Grants
 - Driver: chain_loop.py, PID 381748 (started 2026-11-26 21:35, chainwright 0.16.0 chain_loop.py, stdout/stderr C:/Users/m4bwa/.chainwright/penn-modern-driver.out/.err), prompt copy C:/Users/m4bwa/.chainwright/penn-modern-prompt.md, stop check C:/Users/m4bwa/.chainwright/penn_modern_stop.py, log C:/Users/m4bwa/.chainwright/penn-modern-chain.log, ledger C:/Users/m4bwa/.chainwright/penn-modern-ledger.json. Bounds: 40 sessions, 24 h, 180 min per session, limit wait 1800 s x 12, retry failed 1. Sessions it starts never start another driver.
@@ -41,7 +41,10 @@ Updated: 2026-11-28 (movers session, outside the chain count)
 
 - Movers (branch movers, 2026-11-28): every escalator moves. build_vmf.py movers(): a level trigger_push (90 u/s) over each lane of the four escalator wedges (Moynihan x2, LIRR pavilion, Amtrak), up lane on the model's SMD -y side; tread tops scroll (tread_up/tread_dn, TextureScroll on esctread). Two func_conveyor moving walkways (100 u/s, scrolling walkbelt_e/w, dark rails) in the passage under Eighth Avenue, x 1000..1880 (decisions/2026-11-28-moving-walkway-under-eighth-avenue.md). How-to: solutions/moving-escalators-in-source.md. walk.sh: 27/27 PASS (ride_* idle, against_* walking). Shots shots/20261128-0136 and -0142, 985-1170 fps uncapped. 0.6.0: README, Workshop description + update (EResult 1), licence-audit-0.6.0.md, tag and release.
 
+- Trains (2026-12-13, branch trains, prompt plans/2026-12-13-moving-trains-prompt.md): two 3-car func_tracktrain trains per track (north eastbound, south westbound) through new 4000 u unlit tunnels past both platform ends; parented pmcar.mdl skins (door openings, no $staticprop), parented func_door leaves, unlit car insides. tools/lua/pm_trains_sv.lua (shipped in the addon) runs arrive/dwell 60-120 s/depart, a doorway sensor and the hand-over of riders to a hidden train on the other track. tools/train.sh: every check PASS; walk.sh 27/27 PASS; shots/20261213-1116 146 fps with train_arrive/doors/inside cams. decisions/2026-12-13-moving-trains.md, solutions/moving-trains-in-source.md.
+
 ## Next
+0. Trains polish: aim the train_doors shot at a door, seats inside the cars, end gangways between cars.
 1. Session 13: area 6, the Eighth Avenue entrances and street: refs first (Farley facade and colonnade, Moynihan's street entrances, Eighth Avenue stairs, MSG), dimensions note, then blockout of a street slice at z 0 over the passage under Eighth Avenue. The NJT vault crown is at z 0 and the LIRR mezzanine is sealed at z 0: keep the street clear of both or join them for real.
 2. Platform polish: hanging TRACK signs, platform benches and trash cans, a second platform (tracks are 21 in reality), train cab car front; LIRR benches and ticket office; NJT gates are still a painted band.
 3. Wiki: still no repo until a first page is saved at https://github.com/m4bwav/penn-modern-gmod/wiki/_new in a signed-in browser; then wikiwright.

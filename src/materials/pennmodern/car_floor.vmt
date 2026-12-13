@@ -1,0 +1,5 @@
+"UnlitGeneric"
+{
+	"$basetexture" "pennmodern/car_floor"
+	"$surfaceprop" "rubber"
+}
