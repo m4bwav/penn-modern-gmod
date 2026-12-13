@@ -1,0 +1,6 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/pennmodern/mlcab"
+	"$surfaceprop" "metal"
+	"$model" "1"
+}

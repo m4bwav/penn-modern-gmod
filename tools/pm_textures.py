@@ -432,6 +432,26 @@ dr.rectangle((30, 60, 98, 230), fill=(30, 30, 32))
 dr.rectangle((40, 80, 88, 140), fill=(60, 66, 72))
 save(np.asarray(im, float), "mlend", VLG, surf="metal", model=True)
 
+# MultiLevel cab car front (model, polish 2026-12-13): stainless, a two-pane windshield at the upper
+# level, a lit number board, the side stripes carried round the front, headlights and ditch lights.
+# v runs from the roof (0) down to the underframe (255), u across the face.
+im = Image.new("RGB", (128, 256), (176, 180, 186))
+dr = ImageDraw.Draw(im)
+for x in range(0, 128, 4):
+    dr.line((x, 0, x, 255), fill=(170 + (x // 4) % 3 * 6,) * 3)
+dr.rectangle((10, 34, 61, 92), fill=(18, 22, 28))
+dr.rectangle((66, 34, 117, 92), fill=(18, 22, 28))
+dr.line((14, 38, 40, 60), fill=(60, 70, 84), width=2)
+dr.rectangle((40, 12, 88, 26), fill=(12, 12, 12))
+dr.text((46, 13), "3001", fill=(255, 190, 60), font=font(12))
+dr.rectangle((0, 168, 127, 180), fill=(230, 110, 30))
+dr.rectangle((0, 181, 127, 188), fill=(110, 40, 130))
+dr.rectangle((0, 189, 127, 196), fill=(20, 60, 150))
+for x in (22, 96):
+    dr.ellipse((x - 9, 206, x + 9, 224), fill=(255, 250, 220))
+    dr.ellipse((x - 5, 232, x + 5, 242), fill=(255, 220, 160))
+save(np.asarray(im, float), "mlcab", VLG, surf="metal", model=True)
+
 # Escalator tread top (model, session 13): grey aluminium cleats running with the travel, a yellow
 # demarcation band at one edge. One step per repeat in u; tread_up / tread_dn (pm_models.py) scroll it.
 im = Image.new("RGB", (128, 128), (96, 98, 102))

@@ -1,0 +1,5 @@
+$modelname "pennmodern/pmcab_b.mdl"
+$body body "pmcab_b.smd"
+$cdmaterials "models/pennmodern/"
+$surfaceprop "metal"
+$sequence idle "pmcab_b.smd"

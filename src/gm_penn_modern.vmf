@@ -24984,7 +24984,7 @@ entity
 {
 	"id" "2948"
 	"classname" "prop_dynamic"
-	"model" "models/pennmodern/pmcar.mdl"
+	"model" "models/pennmodern/pmcab_a.mdl"
 	"angles" "0 90 0"
 	"parentname" "pmt_n1"
 	"solid" "0"
@@ -25702,7 +25702,7 @@ entity
 {
 	"id" "3784"
 	"classname" "prop_dynamic"
-	"model" "models/pennmodern/pmcar.mdl"
+	"model" "models/pennmodern/pmcab_b.mdl"
 	"angles" "0 90 0"
 	"parentname" "pmt_n1"
 	"solid" "0"
@@ -37768,7 +37768,7 @@ entity
 {
 	"id" "4217"
 	"classname" "prop_dynamic"
-	"model" "models/pennmodern/pmcar.mdl"
+	"model" "models/pennmodern/pmcab_a.mdl"
 	"angles" "0 90 0"
 	"parentname" "pmt_n2"
 	"solid" "0"
@@ -38486,7 +38486,7 @@ entity
 {
 	"id" "5053"
 	"classname" "prop_dynamic"
-	"model" "models/pennmodern/pmcar.mdl"
+	"model" "models/pennmodern/pmcab_b.mdl"
 	"angles" "0 90 0"
 	"parentname" "pmt_n2"
 	"solid" "0"
@@ -50585,7 +50585,7 @@ entity
 {
 	"id" "5490"
 	"classname" "prop_dynamic"
-	"model" "models/pennmodern/pmcar.mdl"
+	"model" "models/pennmodern/pmcab_a.mdl"
 	"angles" "0 270 0"
 	"parentname" "pmt_s1"
 	"solid" "0"
@@ -51303,7 +51303,7 @@ entity
 {
 	"id" "6326"
 	"classname" "prop_dynamic"
-	"model" "models/pennmodern/pmcar.mdl"
+	"model" "models/pennmodern/pmcab_b.mdl"
 	"angles" "0 270 0"
 	"parentname" "pmt_s1"
 	"solid" "0"
@@ -63369,7 +63369,7 @@ entity
 {
 	"id" "6759"
 	"classname" "prop_dynamic"
-	"model" "models/pennmodern/pmcar.mdl"
+	"model" "models/pennmodern/pmcab_a.mdl"
 	"angles" "0 270 0"
 	"parentname" "pmt_s2"
 	"solid" "0"
@@ -64087,7 +64087,7 @@ entity
 {
 	"id" "7595"
 	"classname" "prop_dynamic"
-	"model" "models/pennmodern/pmcar.mdl"
+	"model" "models/pennmodern/pmcab_b.mdl"
 	"angles" "0 270 0"
 	"parentname" "pmt_s2"
 	"solid" "0"
