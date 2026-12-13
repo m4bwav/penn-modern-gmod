@@ -1,0 +1,59 @@
+# Prompt: moving trains in the three station maps
+
+Run this in a session started in `D:/m4bwa/Claude/Projects/Ai`. It is repeatable: each run does the next unfinished map, then updates the state section at the bottom of this file and prints the start command again.
+
+## Goal
+
+Trains that behave like real trains in all three Garry's Mod station maps:
+
+1. A train rolls in from the tunnel, slows and stops at the platform.
+2. Its doors open (visibly: door panels slide, a chime is optional) and it sits for a while (60-120 s, randomised per train).
+3. The doors close, it pulls out and leaves through the far tunnel.
+4. A player still aboard when it leaves is moved to a train coming back into the station on another track. Keep the player's offset inside the car and their view angle, so they arrive standing in a car as it pulls in. Do this out of sight (inside the black tunnel), never in view.
+5. Trains on different tracks run on staggered timers, so something is usually arriving, waiting or leaving.
+
+## The maps (read each repo's AGENTS.md and ai-docs/HANDOFF.md first)
+
+| Map | Repo (local) | Track level now |
+|---|---|---|
+| gm_penn_modern | Ai/penn-modern-gmod, m4bwav/penn-modern-gmod | Island platform, two tracks at z -600, four static `pmcar.mdl` MultiLevel coaches on the north track, black tunnel ends (build_vmf.py `platforms()`) |
+| gm_penn_station (1910) | Ai/penn-gmod, m4bwav/penn-gmod | Island platforms under the concourse stairs, one track per gap, brush rails, dark portals 40 ft deep at the west wall; "the train comes in a later session" (build_vmf.py area 4) |
+| Grand Central | Ai/gcs-gmod, m4bwav/gcs-gmod | Check first. If it has no track level, say so in the state section and either build a minimal platform and track slice (ask on an askwright page only if the scope is unclear) or skip it |
+
+Order: gm_penn_modern first (it has a train model and the newest tooling), then penn-gmod, then gcs-gmod. One map per PR.
+
+## Approach (verify before building; record the choice in ai-docs/decisions/)
+
+- Research how GMod maps do scripted trains before writing code: `func_tracktrain` on `path_track` with parented `func_door` or animated door props, versus a small server Lua controller (a scripted entity or a map Lua file, as pm_walk_sv.lua does) that moves `prop_dynamic` cars with `SetPos`/`SetAngles` or uses a `func_movelinear`. Prefer what keeps players riding smoothly (physics parenting and player carrying are the usual failure) and what ships inside the BSP or the addon on the Workshop. Write the finding to ai-docs/solutions/.
+- Players inside the car must move with it: test that standing, walking and jumping in a moving car work, and that the doors block when closed.
+- Doors: the car model needs door openings and separate door parts. Extend the model generator (pm_models.py / penn_models.py) with doors as separate models or bodygroups; keep the car's outside look.
+- The teleport: when a departing train reaches the hidden tunnel point, find every player inside its car volumes, pick a train that is about to arrive on another track (spawn one if none), and move each player to the same local offset in that train before it comes into view. Keep their velocity relative to the car.
+- Sound: a rumble or approach sound, a door chime. Only redistributable sounds (stock HL2/GMod sounds or CC0/CC BY logged in refs/SOURCES.md).
+- Performance: the platforms must stay well above 60 fps in shots.sh.
+
+## Tests (no claim of "works" without them)
+
+- Extend the walk test (tools/walk.sh + the walk Lua) or add a train test that logs: train arrives, stops within a few units of its mark, doors open, dwell time, doors close, departs; a bot or forced player boards, rides out and is logged arriving on another track inside a car; a player on the platform is never hit or pushed onto the track by a closing door.
+- shots.sh: add cameras for a train arriving, doors open, and the inside of a car.
+- All existing walk routes still PASS.
+
+## Rules
+
+- One worktree per map session; merge through PRs and merge your own PR once checks pass.
+- Shared Garry's Mod install: everything that launches gmod.exe or writes into garrysmod/ goes through the repo's compile/shots/walk/package scripts, which hold `C:/Users/m4bwa/.chainwright/gmod.lock`. Kill only the gmod.exe you started. Never touch the other map's names.
+- Never edit a VMF by hand; generate it from Python.
+- Release each map: README, Workshop description and update through tools/package.sh (updates pre-approved), licence audit note if new assets, tag and GitHub release.
+- Lessons about Source trains, door props and player carrying go into modwright (Source/GMod section) and polywright (train car models with doors) through PRs, and level-design points (dwell times, where trains stop, platform safety) into ludowright.
+- Log every dead end as you find it in the repo's ai-docs/log/.
+
+## State (update at the end of each run)
+
+- gm_penn_modern: not started
+- gm_penn_station (penn-gmod): not started
+- Grand Central (gcs-gmod): not started; track level not yet checked
+
+## End of run
+
+Update the state section above and the map's HANDOFF.md, run the wrap-up, then print:
+
+`Execute D:/m4bwa/Claude/Projects/Ai/penn-modern-gmod/ai-docs/plans/2026-12-13-moving-trains-prompt.md`
