@@ -36,3 +36,5 @@ The Eighth Avenue entrances will follow in an update.
 Not affiliated with Amtrak, the LIRR or NJ Transit.
 
 Update 0.7.0 makes the trains move. On both tracks, three-car NJ Transit trains roll in from the tunnel, stop at the platform and open their doors for a minute or two. Then a chime sounds, the doors slide shut and the train leaves through the far tunnel. Step aboard and you ride it; stay on and you arrive in a train coming back in on the other track. Nobody is caught in a closing door: the doors open again until the doorway is clear.
+
+Update 0.7.1 furnishes the trains: rows of facing seats in every car, and gangways between the cars so you can walk from one end of the train to the other.

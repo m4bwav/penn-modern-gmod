@@ -290,6 +290,7 @@ def njcol():
 
 DOORS = (-410, 410)              # door centres along the car (SMD x); build_vmf.py trains() matches
 DOOR_W, DOOR_Z = 30, (48, 132)   # half width of the opening; sill at platform height, 7 ft opening
+GANG_Y, GANG_Z = 22, (48, 140)  # gangway opening in each end (half width, sill/head); build_vmf.py GANGW/GANGTOP
 DYNAMIC = {"pmcar"}              # parented to the moving trains: no $staticprop
 
 
@@ -311,8 +312,15 @@ def pmcar():
     m = Mesh()
     L, Wd = 510, 63
     _box(m, "stainless", -L, -Wd, 22, L, Wd, 176, faces={(0, 1, 0): "__drop", (0, -1, 0): "mlside",
-                                                          (1, 0, 0): "mlend", (-1, 0, 0): "mlend"})
+                                                          (1, 0, 0): "__drop", (-1, 0, 0): "__drop"})
     m.tris = [t for t in m.tris if t[0] != "__drop"]
+    for sx in (-1, 1):   # end faces around the gangway opening (polish 2026-12-13)
+        n = (sx, 0, 0)
+        xa, xb = (L, L + 1) if sx > 0 else (-L - 1, -L)
+        for b in ((-Wd, 22, -GANG_Y, 176), (GANG_Y, 22, Wd, 176), (-GANG_Y, 22, GANG_Y, GANG_Z[0]),
+                  (-GANG_Y, GANG_Z[1], GANG_Y, 176)):
+            _face(m, "mlend", (xa, b[0], b[1], xb, b[2], b[3]), n,
+                  lambda q: ((q[1] + Wd) / (2 * Wd), (q[2] - 22) / 154))
     uvf = lambda p: ((L - p[0]) / (2 * L), (p[2] - 22) / 154)
     xs = [-L]
     for c in DOORS:
