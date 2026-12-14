@@ -19,7 +19,7 @@ for n in $(seq 1 ${WAIT:-180}); do [ -f "$D/pm_shots/done.txt" ] && break; sleep
 sleep 5
 # Only the gmod.exe this script started, by PID (Lua quit is blocked in this GMod build; another chain may share GMod).
 gmod_kill_own
-rm -f "$G/garrysmod/lua/autorun/server/pm_trains_sv.lua" "$G/garrysmod/lua/autorun/server/pm_shots_sv.lua" "$G/garrysmod/lua/autorun/a_pm_nofnaf.lua" "$G/garrysmod/lua/autorun/client/pm_shots.lua" "$D/pm_shots_go.txt"
+rm -f "$G/garrysmod/lua/autorun/server/pm_shots_sv.lua" "$G/garrysmod/lua/autorun/a_pm_nofnaf.lua" "$G/garrysmod/lua/autorun/client/pm_shots.lua" "$D/pm_shots_go.txt"
 stamp=$(date +%Y%m%d-%H%M); mkdir -p "shots/$stamp"
 cp "$D"/pm_shots/*.jpg "$D"/pm_shots/fps.txt "shots/$stamp/" 2>/dev/null; ls "shots/$stamp"
 cat "shots/$stamp/fps.txt" 2>/dev/null
