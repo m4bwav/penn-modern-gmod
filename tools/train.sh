@@ -16,6 +16,6 @@ gmod_snapshot
 for n in $(seq 1 ${WAIT:-110}); do [ -f "$D/pm_train/done.txt" ] && break; sleep 5; done
 sleep 2
 gmod_kill_own
-rm -f "$G/garrysmod/lua/autorun/server/pm_trains_sv.lua" "$G/garrysmod/lua/autorun/server/pm_train_test_sv.lua" "$G/garrysmod/lua/autorun/a_pm_nofnaf.lua" "$D/pm_train_go.txt"
+rm -f "$G/garrysmod/lua/autorun/server/pm_train_test_sv.lua" "$G/garrysmod/lua/autorun/a_pm_nofnaf.lua" "$D/pm_train_go.txt"
 cat "$D/pm_train/result.txt" 2>/dev/null || { echo "no train result: see $G/garrysmod/console.log"; exit 1; }
 ! grep -q FAIL "$D/pm_train/result.txt"
